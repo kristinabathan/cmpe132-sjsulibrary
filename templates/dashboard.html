@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Dashboard</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="navbar">Welcome, {{ user }}</div>
+  <div class="container">
+    <h2>Dashboard</h2>
+    <p>Welcome to the SJSU Library System!</p>
+    <p>You are now authenticated and authorized to access this page.</p>
+    <div style="text-align:center; margin-top:20px;">
+      <a href="{{ url_for('catalog') }}" class="admin-link">Go to Catalog</a>
+    </div>
+    <div style="text-align:center; margin-top:20px;">
+      <a href="{{ url_for('logout') }}">Logout</a>
+    </div>
+    {% if 'it admin' in roles %}
+    <div style="text-align:center; margin-top:20px;">
+        <a href="{{ url_for('admin_panel') }}" class="admin-link">Go to Admin Panel</a>
+    </div>
+    {% endif %}
+  </div>
+</body>
+</html>

@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Library Catalog</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <style>
+    body {
+      margin: 0;
+      background-color: #f8f9fa;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    /* HEADER */
+    .header {
+      background: linear-gradient(to right, #0055A2, #003d75);
+      color: white;
+      padding: 3rem 4rem;
+    }
+
+    .header h1 {
+      margin: 0;
+      font-size: 2.5rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .header p {
+      margin-top: 0.5rem;
+      color: #dce9f9;
+      font-size: 1.1rem;
+    }
+
+    /* SEARCH BAR */
+    .search-bar {
+      position: relative;
+      max-width: 600px;
+      margin-top: 2rem;
+    }
+
+    .search-bar input {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: none;
+      font-size: 1rem;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+    }
+
+    .search-icon {
+      position: absolute;
+      right: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #999;
+      font-size: 1.1rem;
+    }
+
+    /* MAIN CONTAINER */
+    .container {
+      max-width: 1100px;
+      margin: 40px auto;
+      padding: 0 20px;
+    }
+
+    /* CATEGORY FILTERS */
+    .filters {
+      margin-bottom: 30px;
+    }
+
+    .filters p {
+      text-transform: uppercase;
+      font-size: 0.8rem;
+      color: #777;
+      font-weight: 600;
+      margin-bottom: 10px;
+      letter-spacing: 1px;
+    }
+
+    .filter-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: flex-start;
+      align-items: center;
+    }
+
+    .filter-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background-color: #fff;
+      border: 1px solid #d1d5db;
+      color: #1f2937;
+      padding: 6px 16px;
+      border-radius: 9999px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+      white-space: nowrap;
+      width: auto;
+      flex: none;
+    }
+
+    .filter-btn.active {
+      background-color: #0055A2;
+      border-color: #0055A2;
+      color: white;
+    }
+
+    .filter-btn:hover {
+      background-color: #eaf3ff;
+      color: #0055A2;
+      border-color: #bcd4f6;
+    }
+
+    .book-link {
+    text-decoration: none;
+    color: inherit;
+    }
+    .book-card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .book-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+  </style>
+</head>
+
+<body>
+  <!-- HEADER -->
+  <div class="header">
+    <h1>Library Catalog</h1>
+    <p>Explore our extensive collection of books, journals, and resources</p>
+
+    <div class="search-bar">
+      <input type="text" placeholder="Search by title, author, or ISBN...">
+      <span class="search-icon">🔍</span>
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <div class="container">
+    <!-- FILTERS -->
+    <div class="filters">
+    <p>Filter by Category</p>
+    <div class="filter-buttons">
+        <a href="{{ url_for('catalog') }}" class="filter-btn {% if active_category == 'All Books' %}active{% endif %}">All Books</a>
+        <a href="{{ url_for('catalog_category', category='Fiction') }}" class="filter-btn {% if active_category == 'Fiction' %}active{% endif %}">Fiction</a>
+        <a href="{{ url_for('catalog_category', category='Non-Fiction') }}" class="filter-btn {% if active_category == 'Non-Fiction' %}active{% endif %}">Non-Fiction</a>
+        <a href="{{ url_for('catalog_category', category='Science') }}" class="filter-btn {% if active_category == 'Science' %}active{% endif %}">Science</a>
+        <a href="{{ url_for('catalog_category', category='Technology') }}" class="filter-btn {% if active_category == 'Technology' %}active{% endif %}">Technology</a>
+        <a href="{{ url_for('catalog_category', category='History') }}" class="filter-btn {% if active_category == 'History' %}active{% endif %}">History</a>
+        <a href="{{ url_for('catalog_category', category='Arts') }}" class="filter-btn {% if active_category == 'Arts' %}active{% endif %}">Arts</a>
+        <a href="{{ url_for('catalog_category', category='Biography') }}" class="filter-btn {% if active_category == 'Biography' %}active{% endif %}">Biography</a>
+        <a href="{{ url_for('catalog_category', category='Reference') }}" class="filter-btn {% if active_category == 'Reference' %}active{% endif %}">Reference</a>
+        <a href="{{ url_for('catalog_category', category='Textbook') }}" class="filter-btn {% if active_category == 'Textbook' %}active{% endif %}">Textbook</a>
+        <a href="{{ url_for('catalog_category', category='Research') }}" class="filter-btn {% if active_category == 'Research' %}active{% endif %}">Research</a>
+    </div>
+    </div>
+
+    <div class="books-grid">
+    {% for book in books %}
+    <a href="{{ url_for('book_detail', book_id=book['bookID']) }}" class="book-link">
+        <div class="book-card">
+        <h3>{{ book['title'] }}</h3>
+        <p><strong>Author:</strong> {{ book['author'] }}</p>
+        <p><strong>Category:</strong> {{ book['category'] }}</p>
+        <p><strong>{{ book['available_copies'] }}/{{ book['total_copies'] }}</strong> Available</p>
+        </div>
+    </a>
+    {% endfor %}
+    </div>
+  </div>
+</body>
+</html>

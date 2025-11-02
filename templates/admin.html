@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Admin Panel</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <style>
+    /* ===========================
+    ADMIN TABLE STYLING
+    =========================== */
+    .container {
+    max-width: 900px;                  /* wider table area */
+    margin: 60px auto;                 /* center on screen */
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    padding: 30px 40px;
+    }
+
+    h2 {
+    text-align: center;
+    color: #0055A2;
+    margin-bottom: 20px;
+    }
+
+    table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+    }
+
+    th, td {
+    padding: 14px 12px;
+    text-align: left;
+    font-size: 0.95rem;
+    }
+
+    th {
+    background-color: #0055A2;
+    color: white;
+    font-weight: 600;
+    }
+
+    td {
+    border-bottom: 1px solid #e2e2e2;
+    vertical-align: middle;
+    }
+
+    tr:last-child td {
+    border-bottom: none;
+    }
+
+    /* Button styling */
+    .btn {
+    display: inline-block;
+    padding: 8px 14px;
+    border: none;
+    border-radius: 8px;
+    color: white;
+    font-weight: 500;
+    cursor: pointer;
+    transition: transform 0.1s ease-in-out, background-color 0.2s;
+    }
+
+    .btn:hover {
+    transform: scale(1.05);
+    }
+
+    .approve {
+    background-color: #198754;
+    }
+
+    .approve:hover {
+    background-color: #157347;
+    }
+
+    .reject {
+    background-color: #dc3545;
+    }
+
+    .reject:hover {
+    background-color: #bb2d3b;
+    }
+
+    /* Responsive behavior */
+    @media (max-width: 768px) {
+    table {
+        font-size: 0.9rem;
+    }
+    .btn {
+        padding: 6px 10px;
+        font-size: 0.85rem;
+    }
+    }
+  </style>
+</head>
+<body>
+<body>
+  <div class="navbar">🔧 IT Admin Panel</div>
+
+  <div class="container">
+    <h2>Pending User Approvals</h2>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="flash {{ category }}">{{ message }}</div>
+      {% endfor %}
+    {% endwith %}
+    
+    {% if pending_users %}
+      <table>
+        <tr>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Birthdate</th>
+          <th>Role</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+        {% for u in pending_users %}
+        <tr>
+          <td>{{ u['firstName'] }} {{ u['lastName'] }}</td>
+          <td>{{ u['email'] }}</td>
+          <td>{{ u['birthdate'] }}</td>
+          <td>{{ u['roleName'] or 'N/A' }}</td>
+          <td>{{ u['status'] }}</td>
+          <td>
+            <form method="POST" action="{{ url_for('approve_user', user_id=u['userID']) }}" style="display:inline;">
+              <button type="submit" class="btn approve">Approve</button>
+            </form>
+            <form method="POST" action="{{ url_for('reject_user', user_id=u['userID']) }}" style="display:inline;">
+              <button type="submit" class="btn reject">Reject</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </table>
+    {% else %}
+      <p>No pending users 🎉</p>
+    {% endif %}
+  </div>
+
+  <!-- ======================= -->
+  <!-- Active Users Section -->
+  <!-- ======================= -->
+  <div class="container">
+    <h2 style="margin-top: 50px;">Active Users</h2>
+    {% if approved_users %}
+      <table>
+        <tr>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Birthdate</th>
+          <th>Role</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+        {% for u in approved_users %}
+        <tr>
+          <td>{{ u['firstName'] }} {{ u['lastName'] }}</td>
+          <td>{{ u['email'] }}</td>
+          <td>{{ u['birthdate'] }}</td>
+          <td>{{ u['roleName'] or 'N/A' }}</td>
+          <td>{{ u['status'] }}</td>
+          <td>
+            <form method="POST" action="{{ url_for('delete_user', user_id=u['userID']) }}" style="display:inline;">
+              <button type="submit" class="btn delete">De-provision</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </table>
+    {% else %}
+      <p>No active users available.</p>
+    {% endif %}
+  </div>
+</body>
+</html>

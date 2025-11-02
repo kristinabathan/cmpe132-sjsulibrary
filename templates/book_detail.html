@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>{{ book.title }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <style>
+    body {
+      background-color: #f8f9fa;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+    }
+
+    /* Header */
+    .header {
+      background: linear-gradient(to right, #0055A2, #003d75);
+      color: white;
+      padding: 2.5rem 3rem;
+    }
+
+    .header h1 {
+      margin: 0;
+      font-size: 2.2rem;
+      font-weight: 700;
+    }
+
+    .header p {
+      margin-top: 0.3rem;
+      color: #dce9f9;
+      font-size: 1rem;
+    }
+
+    /* Book details container */
+    .container {
+      max-width: 800px;
+      margin: 40px auto;
+      background: white;
+      border-radius: 12px;
+      padding: 30px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+    }
+
+    h2 {
+      color: #0055A2;
+      margin-bottom: 0.5rem;
+    }
+
+    p {
+      color: #333;
+      font-size: 1rem;
+      margin: 6px 0;
+    }
+
+    .availability {
+      font-weight: 600;
+    }
+
+    .available { color: green; }
+    .unavailable { color: #b30000; }
+
+    /* Buttons */
+    .btn {
+      display: inline-block;
+      margin-top: 20px;
+      background-color: #0055A2;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 18px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    }
+
+    .btn:hover {
+      background-color: #003d75;
+    }
+
+    .unauthorized {
+      color: #b30000;
+      font-weight: bold;
+      background-color: #ffe6e6;
+      padding: 10px;
+      border-radius: 6px;
+      margin-top: 20px;
+      text-align: center;
+    }
+
+    .back-link {
+      display: inline-block;
+      margin-top: 25px;
+      text-decoration: none;
+      color: #0055A2;
+      font-weight: 500;
+    }
+
+    .back-link:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <div class="header">
+    <h1>{{ book.title }}</h1>
+    <p>{{ book.author }} • {{ book.publication_year }}</p>
+  </div>
+
+  <!-- Book Info -->
+  <div class="container">
+    <h2>Book Details</h2>
+    <p><strong>Description:</strong> {{ book.description }}</p>
+    <p><strong>ISBN:</strong> {{ book.isbn }}</p>
+    <p><strong>Publisher:</strong> {{ book.publisher }}</p>
+    <p><strong>Category:</strong> {{ book.category }}</p>
+    <p><strong>Location:</strong> {{ book.location }}</p>
+
+    <p><strong>Availability:</strong>
+      <span class="availability {% if is_available %}available{% else %}unavailable{% endif %}">
+        {{ book.available_copies }}/{{ book.total_copies }} available
+      </span>
+      (Queue length: {{ queue_length }})
+    </p>
+
+    {% if session.get('userID') %}
+      {% if session.get('role') in ['student', 'faculty', 'librarian'] %}
+        {% if is_available %}
+          <form action="{{ url_for('reserve_book', book_id=book.bookID) }}" method="POST">
+            <button type="submit" class="btn">Reserve This Book</button>
+          </form>
+        {% else %}
+          <form action="{{ url_for('reserve_book', book_id=book.bookID) }}" method="POST">
+            <button type="submit" class="btn">Join Waitlist (Position #{{ queue_length + 1 }})</button>
+          </form>
+        {% endif %}
+      {% else %}
+        <div class="unauthorized">
+          Access Denied: Visitors cannot reserve or join the waitlist.
+        </div>
+      {% endif %}
+    {% else %}
+      <div class="unauthorized">
+        Please <a href="{{ url_for('login') }}">log in</a> to reserve books.
+      </div>
+    {% endif %}
+
+    <a href="{{ url_for('catalog') }}" class="back-link">← Back to Catalog</a>
+  </div>
+</body>
+</html>
